@@ -4,25 +4,39 @@ project(BA_HRGs CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Performance-Flags für Release-Builds
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native -DNDEBUG")
 
-# OpenMP einbinden (wird von girgs intern genutzt)
-find_package(OpenMP REQUIRED)
+# --- macOS OpenMP Konfiguration für Homebrew libomp ---
+if(APPLE)
+    execute_process(
+        COMMAND brew --prefix libomp
+        OUTPUT_VARIABLE HOMEBREW_LIBOMP_PREFIX
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    if(HOMEBREW_LIBOMP_PREFIX)
+        set(OpenMP_ROOT ${HOMEBREW_LIBOMP_PREFIX})
+        set(OpenMP_CXX_FLAGS "-Xpreprocessor -fopenmp -I${HOMEBREW_LIBOMP_PREFIX}/include")
+        set(OpenMP_CXX_LIB_NAMES "omp")
+        set(OpenMP_omp_LIBRARY "${HOMEBREW_LIBOMP_PREFIX}/lib/libomp.dylib")
+    endif()
+endif()
 
-# Die installierte GIRGs-Library finden
+find_package(OpenMP REQUIRED)
 find_package(girgs REQUIRED)
 
-# Dein Testprogramm
 add_executable(benchmark_hrg main.cpp)
 
-# Verlinken mit OpenMP und girgs
-target_link_libraries(benchmark_hrg PRIVATE 
+target_link_libraries(benchmark_hrg PRIVATE
     girgs::girgs
     girgs::hypergirgs
     OpenMP::OpenMP_CXX
 )
+
+# Falls AppleClang die OpenMP-Header nicht automatisch einbindet:
+if(APPLE AND HOMEBREW_LIBOMP_PREFIX)
+    target_include_directories(benchmark_hrg PRIVATE "${HOMEBREW_LIBOMP_PREFIX}/include")
+endif()
