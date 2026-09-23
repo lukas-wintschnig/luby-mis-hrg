@@ -28,7 +28,8 @@ endif()
 find_package(OpenMP REQUIRED)
 find_package(girgs REQUIRED)
 
-add_executable(benchmark_hrg main.cpp)
+add_executable(benchmark_hrg main.cpp Algorithms/LubyAlgorithm.cpp
+    Verifier/Verifier.cpp)
 
 target_link_libraries(benchmark_hrg PRIVATE
     girgs::girgs
