@@ -8,8 +8,8 @@ std::vector<std::vector<int>> LubyAlgorithm::createAdjacencyList(const Hyperpara
   auto R = hypergirgs::calculateRadius(params.n, params.alpha, params.T, params.deg);
 
   auto radii = hypergirgs::sampleRadii(params.n, params.alpha, R, params.rseed);
-  auto angles = hypergirgs::sampleAngles(params.n, params.aseed);   
-  
+  auto angles = hypergirgs::sampleAngles(params.n, params.aseed);
+
   // generates edge list as vector<pair<int,int>> -> Can be optimized
   auto hrg_edges = hypergirgs::generateEdges(radii, angles, params.T, R, params.sseed);
 
@@ -29,12 +29,12 @@ std::vector<std::vector<int>> LubyAlgorithm::createAdjacencyList(const Hyperpara
   return adj;
 }
 
-int LubyAlgorithm::luby(const Hyperparameters &params, std::vector<std::vector<int>> adj)
+LubyResult LubyAlgorithm::luby(const Hyperparameters &params, std::vector<std::vector<int>> adj)
 {
   std::vector<bool> active(params.n, true);
   std::vector<bool> in_mis(params.n, false);
   std::vector<float> random_val(params.n);
-  
+
   int num_active {params.n};
   int rounds_completed{0};
   while (num_active > 0)
@@ -43,22 +43,22 @@ int LubyAlgorithm::luby(const Hyperparameters &params, std::vector<std::vector<i
     {
       if (!active[i])
         continue;
-      
+
       random_val[i] = static_cast<float>(rand()) / RAND_MAX;
-    }  
+    }
 
     std::vector<int> winners;
     for (int i = 0; i < params.n; i++)
     {
       if (!active[i])
         continue;
-      
+
       bool is_winner = true;
       for(const auto &neighbor : adj[i])
       {
         if (!active[neighbor])
           continue;
-        
+
         if ((random_val[neighbor] == random_val[i] && neighbor < i) || random_val[neighbor] < random_val[i])
         {
           is_winner = false;
@@ -89,5 +89,5 @@ int LubyAlgorithm::luby(const Hyperparameters &params, std::vector<std::vector<i
     }
     rounds_completed++;
   }
-  return rounds_completed;
+  return LubyResult {rounds_completed, in_mis};
 }

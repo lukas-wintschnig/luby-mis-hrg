@@ -1,16 +1,18 @@
 cmake_minimum_required(VERSION 3.12)
 project(BA_HRGs CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
+    set(CMAKE_BUILD_TYPE RelWithDebInfo) # Default to profiling mode for now
 endif()
 
+# Define flags for different build types
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native -DNDEBUG")
+set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -g -march=native -DNDEBUG")
 
-# --- macOS OpenMP Konfiguration für Homebrew libomp ---
+# --- macOS OpenMP Configuration for Homebrew libomp ---
 if(APPLE)
     execute_process(
         COMMAND brew --prefix libomp
@@ -28,8 +30,11 @@ endif()
 find_package(OpenMP REQUIRED)
 find_package(girgs REQUIRED)
 
-add_executable(benchmark_hrg main.cpp Algorithms/LubyAlgorithm.cpp
-    Verifier/Verifier.cpp)
+add_executable(benchmark_hrg
+    main.cpp
+    Algorithms/LubyAlgorithm.cpp
+    Verifier/Verifier.cpp
+)
 
 target_link_libraries(benchmark_hrg PRIVATE
     girgs::girgs
@@ -37,7 +42,7 @@ target_link_libraries(benchmark_hrg PRIVATE
     OpenMP::OpenMP_CXX
 )
 
-# Falls AppleClang die OpenMP-Header nicht automatisch einbindet:
+# If AppleClang doesn't include OpenMP headers automatically:
 if(APPLE AND HOMEBREW_LIBOMP_PREFIX)
     target_include_directories(benchmark_hrg PRIVATE "${HOMEBREW_LIBOMP_PREFIX}/include")
 endif()
