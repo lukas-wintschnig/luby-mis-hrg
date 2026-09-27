@@ -1,0 +1,62 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build & Run",
+      "type": "shell",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      },
+      "command": "cmake --build build -j$(nproc) && ./build/benchmark_hrg",
+      "osx": {
+        "command": "cmake --build build -j$(sysctl -n hw.ncpu) && ./build/benchmark_hrg"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Build Debug",
+      "type": "shell",
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      },
+      "command": "cmake --preset debug-linux && cmake --build --preset debug-linux -j",
+      "osx": {
+        "command": "cmake --preset debug-mac && cmake --build --preset debug-mac -j"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Build Profile",
+      "type": "shell",
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      },
+      "command": "cmake --preset profile-linux && cmake --build --preset profile-linux -j",
+      "osx": {
+        "command": "cmake --preset profile-mac && cmake --build --preset profile-mac -j"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    }
+  ]
+}

@@ -8,10 +8,10 @@
 int main() {
   Hyperparameters params;
 
-  std::vector<std::vector<int>> adj_list = LubyAlgorithm::createAdjacencyList(params);
+  std::vector<std::vector<int>> edges_info = LubyAlgorithm::createAdjacencyList(params);
 
   auto start_time = std::chrono::high_resolution_clock::now();
-  LubyResult result = LubyAlgorithm::luby(params, adj_list);
+  LubyResult result = LubyAlgorithm::luby(params, edges_info);
   auto end_time = std::chrono::high_resolution_clock::now();
 
   std::chrono::duration<double, std::milli> elapsed = end_time - start_time;
@@ -19,7 +19,7 @@ int main() {
   std::println("Rounds completed: {}", result.rounds_completed);
   std::println("The algorithm took: {}", elapsed);
 
-  const bool is_valid = Verifier::verifyAdjList(adj_list, result);
+  const bool is_valid = Verifier::verifyAdjList(edges_info, result);
   if (is_valid)
     std::println("MIS is valid");
   else

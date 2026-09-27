@@ -1,7 +1,11 @@
 #include "LubyAlgorithm.h"
 
+#include "../Verifier/Verifier.h"
+
+#include <cassert>
 #include <hypergirgs/Generator.h>
 #include <cstdlib>
+#include <print>
 
 std::vector<std::vector<int>> LubyAlgorithm::createAdjacencyList(const Hyperparameters &params)
 {
@@ -13,23 +17,49 @@ std::vector<std::vector<int>> LubyAlgorithm::createAdjacencyList(const Hyperpara
   // generates edge list as vector<pair<int,int>> -> Can be optimized
   auto hrg_edges = hypergirgs::generateEdges(radii, angles, params.T, R, params.sseed);
 
-  // Pre-allocate adjacency list with n entries.
-  std::vector<std::vector<int>> adj(params.n);
+  int number_edges = hrg_edges.size();
 
-  // Iterate over each edge in the Graph and add each vertex to the other's neighbor list
+  std::vector<std::vector<int>> adj(number_edges);
+
+  std::vector<int> degree(number_edges, 0);
   for (const auto &edge : hrg_edges)
   {
-    int u {edge.first};
-    int v {edge.second};
-
-    adj[u].push_back(v);
-    adj[v].push_back(u);
+    degree[edge.first]++;
+    degree[edge.second]++;
   }
 
+  Edge_list_information eli { std::vector<int>(2 * number_edges), std::vector<int>(number_edges + 1) };
+
+  for (int i = 1; i < eli.offset.size(); i++)
+    eli.offset[i] = degree[i - 1] + eli.offset[i - 1];
+
+  assert(eli.offset[eli.offset.size() - 1] == 2 * number_edges &&
+         eli.offset[eli.offset.size() - 1] == eli.edges.size());
+
+  std::vector<int> neighbours_added(number_edges, 0);
+  for (const auto &edge : hrg_edges)
+  {
+    assert(eli.offset[edge.first] + neighbours_added[edge.first] < eli.offset[edge.first + 1]);
+    assert(eli.offset[edge.second] + neighbours_added[edge.second] < eli.offset[edge.second + 1]);
+
+    eli.edges[eli.offset[edge.first] + neighbours_added[edge.first]] = edge.second;
+    eli.edges[eli.offset[edge.second] + neighbours_added[edge.second]] = edge.first;
+
+    ++neighbours_added[edge.first];
+    ++neighbours_added[edge.second];
+
+    if (edge == hrg_edges[number_edges - 1])
+    {
+      assert(neighbours_added[edge.first] == degree[edge.first]);
+      assert(neighbours_added[edge.second] == degree[edge.second]);
+    }
+  }
+
+  // return eli;
   return adj;
 }
 
-LubyResult LubyAlgorithm::luby(const Hyperparameters &params, std::vector<std::vector<int>> adj)
+LubyResult LubyAlgorithm::luby(const Hyperparameters &params, std::vector<std::vector<int>> &adj)
 {
   std::vector<bool> active(params.n, true);
   std::vector<bool> in_mis(params.n, false);

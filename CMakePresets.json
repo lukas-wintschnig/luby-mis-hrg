@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Unix Makefiles",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "mac",
+      "hidden": true,
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "/opt/homebrew/opt/llvm/bin/clang++"
+      }
+    },
+    {
+      "name": "linux",
+      "hidden": true,
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++-14"
+      }
+    },
+    {
+      "name": "debug-mac",
+      "displayName": "Debug + ASan (macOS)",
+      "inherits": "mac",
+      "binaryDir": "${sourceDir}/build-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "debug-linux",
+      "displayName": "Debug + ASan (Linux/WSL2)",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/build-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "profile-mac",
+      "displayName": "RelWithDebInfo for profiling (macOS)",
+      "inherits": "mac",
+      "binaryDir": "${sourceDir}/build-profile",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+    },
+    {
+      "name": "profile-linux",
+      "displayName": "RelWithDebInfo for profiling (Linux/WSL2)",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/build-profile",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug-mac", "configurePreset": "debug-mac" },
+    { "name": "debug-linux", "configurePreset": "debug-linux" },
+    { "name": "profile-mac", "configurePreset": "profile-mac" },
+    { "name": "profile-linux", "configurePreset": "profile-linux" }
+  ]
+}

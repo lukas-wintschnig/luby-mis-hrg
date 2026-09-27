@@ -2,7 +2,11 @@ build/
 bin/
 .cache/
 compile_commands.json
-.vscode/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+build-*/
+cmake-build-*/
 *.o
 *.a
 .idea
