@@ -1,6 +1,6 @@
 #include "Algorithms/LubyAlgorithm.h"
 #include "Algorithms/HrgGenerator.h"
-#include "Config.h"
+#include "Core/Types.h"
 #include "Verifier/Verifier.h"
 
 #include <chrono>
@@ -9,9 +9,9 @@
 int main() {
   Hyperparameters params;
 
-  Edge_list_information csr;
+  CsrGraph csr;
   {
-    std::vector<std::pair<int, int>> edges = HrgGenerator::EdgeGenerator(params);
+    std::vector<std::pair<int, int>> edges = HrgGenerator::generateEdges(params);
     csr = HrgGenerator::createCsr(edges, params.n);
   }
 
@@ -20,9 +20,9 @@ int main() {
     std::println("Verifier didn't throw!");
   #endif
 
-  auto start_time = std::chrono::high_resolution_clock::now();
+  auto start_time = std::chrono::steady_clock::now();
   LubyResult result = LubyAlgorithm::luby(csr);
-  auto end_time = std::chrono::high_resolution_clock::now();
+  auto end_time = std::chrono::steady_clock::now();
 
   std::chrono::duration<double, std::milli> elapsed = end_time - start_time;
 

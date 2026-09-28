@@ -4,20 +4,20 @@
 
 #include <cassert>
 
-std::vector<std::pair<int, int>> HrgGenerator::EdgeGenerator(const Hyperparameters &params)
+std::vector<std::pair<int, int>> HrgGenerator::generateEdges(const Hyperparameters &params)
 {
-  auto R = hypergirgs::calculateRadius(params.n, params.alpha, params.T, params.deg);
+  auto disk_radius = hypergirgs::calculateRadius(params.n, params.alpha, params.temperature, params.deg);
 
-  auto radii = hypergirgs::sampleRadii(params.n, params.alpha, R, params.rseed);
+  auto radii = hypergirgs::sampleRadii(params.n, params.alpha, disk_radius, params.rseed);
   auto angles = hypergirgs::sampleAngles(params.n, params.aseed);
 
   // generates edge list as vector<pair<int,int>> -> Can be optimized
-  auto hrg_edges = hypergirgs::generateEdges(radii, angles, params.T, R, params.sseed);
+  auto hrg_edges = hypergirgs::generateEdges(radii, angles, params.temperature, disk_radius, params.sseed);
 
   return hrg_edges;
 }
 
-Edge_list_information HrgGenerator::createCsr(const std::vector<std::pair<int, int>> &hrg_edges, decltype(Hyperparameters::n) nodes)
+CsrGraph HrgGenerator::createCsr(const std::vector<std::pair<int, int>> &hrg_edges, decltype(Hyperparameters::n) nodes)
 {
   int number_edges = hrg_edges.size();
 
@@ -28,22 +28,22 @@ Edge_list_information HrgGenerator::createCsr(const std::vector<std::pair<int, i
     degree[edge.second]++;
   }
 
-  Edge_list_information eli { std::vector<int>(2 * number_edges), std::vector<int>(nodes + 1) };
+  CsrGraph csr { std::vector<int>(2 * number_edges), std::vector<int>(nodes + 1) };
 
-  for (int i = 1; i < eli.offset.size(); i++)
-    eli.offset[i] = degree[i - 1] + eli.offset[i - 1];
+  for (int i = 1; i < csr.offsets.size(); i++)
+    csr.offsets[i] = degree[i - 1] + csr.offsets[i - 1];
 
-  assert(eli.offset[eli.offset.size() - 1] == 2 * number_edges &&
-         eli.offset[eli.offset.size() - 1] == eli.edges.size());
+  assert(csr.offsets[csr.offsets.size() - 1] == 2 * number_edges &&
+         csr.offsets[csr.offsets.size() - 1] == csr.edges.size());
 
   std::vector<int> neighbours_added(nodes, 0);
   for (const auto &edge : hrg_edges)
   {
-    assert(eli.offset[edge.first] + neighbours_added[edge.first] < eli.offset[edge.first + 1]);
-    assert(eli.offset[edge.second] + neighbours_added[edge.second] < eli.offset[edge.second + 1]);
+    assert(csr.offsets[edge.first] + neighbours_added[edge.first] < csr.offsets[edge.first + 1]);
+    assert(csr.offsets[edge.second] + neighbours_added[edge.second] < csr.offsets[edge.second + 1]);
 
-    eli.edges[eli.offset[edge.first] + neighbours_added[edge.first]] = edge.second;
-    eli.edges[eli.offset[edge.second] + neighbours_added[edge.second]] = edge.first;
+    csr.edges[csr.offsets[edge.first] + neighbours_added[edge.first]] = edge.second;
+    csr.edges[csr.offsets[edge.second] + neighbours_added[edge.second]] = edge.first;
 
     ++neighbours_added[edge.first];
     ++neighbours_added[edge.second];
@@ -52,7 +52,7 @@ Edge_list_information HrgGenerator::createCsr(const std::vector<std::pair<int, i
   for (int u = 0; u < nodes; u++)
     assert(neighbours_added[u] == degree[u]);
 
-  assert(eli.offset.size() - 1 == nodes);
+  assert(csr.offsets.size() - 1 == nodes);
 
-  return eli;
+  return csr;
 }

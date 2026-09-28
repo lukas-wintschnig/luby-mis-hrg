@@ -1,13 +1,12 @@
 #ifndef LUBYALGORITHM_H
 #define LUBYALGORITHM_H
 
-#include "../Config.h"
+#include "../Core/Types.h"
 #include <vector>
 
-class LubyAlgorithm
+namespace LubyAlgorithm
 {
-public:
-  static LubyResult luby(const Edge_list_information &eli);
-};
+  LubyResult luby(const CsrGraph &csr);
+}
 
 #endif

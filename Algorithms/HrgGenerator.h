@@ -1,16 +1,16 @@
 #ifndef HRGGENERATOR_H
 #define HRGGENERATOR_H
 
-#include "../Config.h"
+#include "../Core/Types.h"
 
+#include <utility>
 #include <vector>
 
-class HrgGenerator
+namespace HrgGenerator
 {
-public:
-  static std::vector<std::pair<int, int>> EdgeGenerator(const Hyperparameters &params);
-  static Edge_list_information createCsr(const std::vector<std::pair<int, int>> &hrg_edges, decltype(Hyperparameters::n) n);
-};
+  std::vector<std::pair<int, int>> generateEdges(const Hyperparameters &params);
+  CsrGraph createCsr(const std::vector<std::pair<int, int>> &hrg_edges, decltype(Hyperparameters::n) nodes);
+}
 
 
 #endif

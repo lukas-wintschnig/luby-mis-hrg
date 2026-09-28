@@ -1,12 +1,12 @@
-#ifndef CONFIG_H
-#define CONFIG_H
+#ifndef TYPES_H
+#define TYPES_H
 
 #include <vector>
 
 struct Hyperparameters {
   int n{100000};
   float alpha{0.75f};
-  float T{0.0f};
+  float temperature{0.0f};
   float deg{10.0f};
 
   int rseed{132};
@@ -19,9 +19,9 @@ struct LubyResult {
   std::vector<bool> in_mis;
 };
 
-struct Edge_list_information {
+struct CsrGraph {
   std::vector<int> edges;
-  std::vector<int> offset;
+  std::vector<int> offsets;
 };
 
 #endif
