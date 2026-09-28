@@ -7,7 +7,7 @@
 class Verifier
 {
 public:
-  static bool verifyAdjList(const std::vector<std::vector<int>> &adj_list, const LubyResult &result);
+  static bool verifyLubyResult(const Edge_list_information &eli, const LubyResult &result);
   static void verifyCsr(const Edge_list_information &eli);
 };
 

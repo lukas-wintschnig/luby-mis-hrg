@@ -36,6 +36,7 @@ add_executable(benchmark_hrg
     main.cpp
     Algorithms/LubyAlgorithm.cpp
     Verifier/Verifier.cpp
+    Algorithms/HrgGenerator.cpp
 )
 
 target_link_libraries(benchmark_hrg PRIVATE

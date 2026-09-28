@@ -10,3 +10,5 @@ cmake-build-*/
 *.o
 *.a
 .idea
+notes/
+.DS_Store

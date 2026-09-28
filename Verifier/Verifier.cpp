@@ -5,24 +5,33 @@
 #include <algorithm>
 #include <cassert>
 
-bool Verifier::verifyAdjList(const std::vector<std::vector<int>> &adj_list, const LubyResult &result)
+bool Verifier::verifyLubyResult(const Edge_list_information &eli, const LubyResult &result)
 {
-  for (int i = 0; i < result.in_mis.size(); i++)
+  const int nodes = eli.offset.size() - 1;
+  for (int u = 0; u < nodes; u++)
   {
-    if (result.in_mis[i])
+    // A MIS node is not allowed to have a neighbour in the MIS (Independence)
+    if (result.in_mis[u])
     {
-      for (const auto &neighbor : adj_list[i])
+      const int offset_cur = eli.offset[u];
+      const int offset_next = eli.offset[u + 1]; // Cannot go oob, since offset.size() = nodes + 1
+      for (int i = offset_cur; i < offset_next; i++)
       {
-        if (result.in_mis[neighbor])
+        const int neighbour = eli.edges[i];
+        if (result.in_mis[neighbour])
           return false;
       }
     }
+    // A node that is not in the MIS needs at least 1 MIS neighbour (Maximality)
     else
     {
       bool has_neighbor_in_mis = false;
-      for (const auto &neighbor : adj_list[i])
+      const int offset_cur = eli.offset[u];
+      const int offset_next = eli.offset[u + 1]; // Cannot go oob, since offset.size() = nodes + 1
+      for (int i = offset_cur; i < offset_next; i++)
       {
-        if (result.in_mis[neighbor])
+        const int neighbour = eli.edges[i];
+        if (result.in_mis[neighbour])
         {
           has_neighbor_in_mis = true;
           break;
@@ -48,7 +57,7 @@ void Verifier::verifyCsr(const Edge_list_information &eli)
 
   // Value range check
   for (const auto &edge : eli.edges)
-    assert(edge >= 0 && edge <= n);
+    assert(edge >= 0 && edge < n);
 
   std::vector<int> sorted = eli.edges;
   for (int u = 0; u < n; u++)

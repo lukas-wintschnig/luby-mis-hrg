@@ -4,14 +4,14 @@
 #include <vector>
 
 struct Hyperparameters {
-  int n{50000};
+  int n{100000};
   float alpha{0.75f};
   float T{0.0f};
   float deg{10.0f};
 
-  int rseed{13};
-  int aseed{134};
-  int sseed{1270};
+  int rseed{132};
+  int aseed{13};
+  int sseed{123};
 };
 
 struct LubyResult {

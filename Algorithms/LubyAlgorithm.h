@@ -7,8 +7,7 @@
 class LubyAlgorithm
 {
 public:
-  static LubyResult luby(const Hyperparameters &params, std::vector<std::vector<int>>  &adj_list);
-  static std::vector<std::vector<int>> createAdjacencyList(const Hyperparameters &params);
+  static LubyResult luby(const Edge_list_information &eli);
 };
 
 #endif
