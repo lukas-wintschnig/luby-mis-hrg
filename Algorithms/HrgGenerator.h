@@ -9,7 +9,7 @@
 namespace HrgGenerator
 {
   std::vector<std::pair<int, int>> generateEdges(const Hyperparameters &params);
-  CsrGraph createCsr(const std::vector<std::pair<int, int>> &hrg_edges, decltype(Hyperparameters::n) nodes);
+  CsrGraph createCsr(const std::vector<std::pair<int, int>> &hrg_edges, NodeId nodes);
 }
 
 

@@ -6,18 +6,18 @@
 
 LubyResult LubyAlgorithm::luby(const CsrGraph &csr)
 {
-  const int nodes = csr.offsets.size() - 1;
+  const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
 
   std::vector<bool> active(nodes, true);
   std::vector<bool> in_mis(nodes, false);
   std::vector<float> random_val(nodes);
 
-  int num_active {nodes};
+  NodeId num_active {nodes};
   int rounds_completed {0};
   while (num_active > 0)
   {
     // Phase 1: Draw random number [0,1]
-    for (int u = 0; u < nodes; u++)
+    for (NodeId u = 0; u < nodes; u++)
     {
       if (!active[u])
         continue;
@@ -26,18 +26,18 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr)
     }
 
     // Phase 2: Determine winner (lower number -> lower id)
-    std::vector<int> winners;
-    for (int u = 0; u < nodes; u++)
+    std::vector<NodeId> winners;
+    for (NodeId u = 0; u < nodes; u++)
     {
       if (!active[u])
         continue;
 
       bool is_winner = true;
-      const int offset_cur = csr.offsets[u];
-      const int offset_next = csr.offsets[u + 1]; // Cannot go oob, since offsets.size() = nodes + 1
-      for (int i = offset_cur; i < offset_next; i++)
+      const EdgeIndex offset_cur = csr.offsets[u];
+      const EdgeIndex offset_next = csr.offsets[u + 1]; // Cannot go oob, since offsets.size() = nodes + 1
+      for (EdgeIndex i = offset_cur; i < offset_next; i++)
       {
-        const int neighbour = csr.edges[i];
+        const NodeId neighbour = csr.edges[i];
         if (!active[neighbour])
           continue;
 
@@ -61,11 +61,11 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr)
         --num_active;
       }
 
-      const int offset_cur = csr.offsets[winner];
-      const int offset_next = csr.offsets[winner + 1]; // Cannot go oob, since offsets.size() = nodes + 1
-      for (int i = offset_cur; i < offset_next; i++)
+      const EdgeIndex offset_cur = csr.offsets[winner];
+      const EdgeIndex offset_next = csr.offsets[winner + 1]; // Cannot go oob, since offsets.size() = nodes + 1
+      for (EdgeIndex i = offset_cur; i < offset_next; i++)
       {
-        const int neighbour_of_winner = csr.edges[i];
+        const NodeId neighbour_of_winner = csr.edges[i];
         if (active[neighbour_of_winner])
         {
           active[neighbour_of_winner] = false;

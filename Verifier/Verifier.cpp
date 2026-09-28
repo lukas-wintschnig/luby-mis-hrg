@@ -7,17 +7,17 @@
 
 bool Verifier::verifyLubyResult(const CsrGraph &csr, const LubyResult &result)
 {
-  const int nodes = csr.offsets.size() - 1;
-  for (int u = 0; u < nodes; u++)
+  const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
+  for (NodeId u = 0; u < nodes; u++)
   {
     // A MIS node is not allowed to have a neighbour in the MIS (Independence)
     if (result.in_mis[u])
     {
-      const int offset_cur = csr.offsets[u];
-      const int offset_next = csr.offsets[u + 1]; // Cannot go oob, since offsets.size() = nodes + 1
-      for (int i = offset_cur; i < offset_next; i++)
+      const EdgeIndex offset_cur = csr.offsets[u];
+      const EdgeIndex offset_next = csr.offsets[u + 1]; // Cannot go oob, since offsets.size() = nodes + 1
+      for (EdgeIndex i = offset_cur; i < offset_next; i++)
       {
-        const int neighbour = csr.edges[i];
+        const NodeId neighbour = csr.edges[i];
         if (result.in_mis[neighbour])
           return false;
       }
@@ -26,11 +26,11 @@ bool Verifier::verifyLubyResult(const CsrGraph &csr, const LubyResult &result)
     else
     {
       bool has_neighbour_in_mis = false;
-      const int offset_cur = csr.offsets[u];
-      const int offset_next = csr.offsets[u + 1]; // Cannot go oob, since offsets.size() = nodes + 1
-      for (int i = offset_cur; i < offset_next; i++)
+      const EdgeIndex offset_cur = csr.offsets[u];
+      const EdgeIndex offset_next = csr.offsets[u + 1]; // Cannot go oob, since offsets.size() = nodes + 1
+      for (EdgeIndex i = offset_cur; i < offset_next; i++)
       {
-        const int neighbour = csr.edges[i];
+        const NodeId neighbour = csr.edges[i];
         if (result.in_mis[neighbour])
         {
           has_neighbour_in_mis = true;
@@ -46,30 +46,30 @@ bool Verifier::verifyLubyResult(const CsrGraph &csr, const LubyResult &result)
 
 void Verifier::verifyCsr(const CsrGraph &csr)
 {
-  const int n = static_cast<int>(csr.offsets.size()) - 1;
+  const NodeId n = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
 
   // Start and end check
-  assert(csr.offsets[0] == 0 && csr.offsets[n] == csr.edges.size());
+  assert(csr.offsets[0] == 0 && csr.offsets[n] == std::ssize(csr.edges));
 
   // Monotonic offsets check
-  for (int i = 0; i < n; i++)
+  for (NodeId i = 0; i < n; i++)
     assert(csr.offsets[i] <= csr.offsets[i + 1]);
 
   // Value range check
   for (const auto &edge : csr.edges)
     assert(edge >= 0 && edge < n);
 
-  std::vector<int> sorted = csr.edges;
-  for (int u = 0; u < n; u++)
+  std::vector<NodeId> sorted = csr.edges;
+  for (NodeId u = 0; u < n; u++)
     std::sort(sorted.begin() + csr.offsets[u], sorted.begin() + csr.offsets[u + 1]);
 
-  std::vector<int> last_seen_by(n, -1);
+  std::vector<NodeId> last_seen_by(n, -1);
 
-  for (int u = 0; u < n; u++)
+  for (NodeId u = 0; u < n; u++)
   {
-    for (int i = csr.offsets[u]; i < csr.offsets[u + 1]; i++)
+    for (EdgeIndex i = csr.offsets[u]; i < csr.offsets[u + 1]; i++)
     {
-      const int v = csr.edges[i];
+      const NodeId v = csr.edges[i];
 
       // No self-loops check
       assert(v != u);

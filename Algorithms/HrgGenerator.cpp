@@ -17,26 +17,26 @@ std::vector<std::pair<int, int>> HrgGenerator::generateEdges(const Hyperparamete
   return hrg_edges;
 }
 
-CsrGraph HrgGenerator::createCsr(const std::vector<std::pair<int, int>> &hrg_edges, decltype(Hyperparameters::n) nodes)
+CsrGraph HrgGenerator::createCsr(const std::vector<std::pair<int, int>> &hrg_edges, NodeId nodes)
 {
-  int number_edges = hrg_edges.size();
+  const EdgeIndex number_edges = std::ssize(hrg_edges);
 
-  std::vector<int> degree(nodes, 0);
+  std::vector<NodeId> degree(nodes, 0);
   for (const auto &edge : hrg_edges)
   {
     degree[edge.first]++;
     degree[edge.second]++;
   }
 
-  CsrGraph csr { std::vector<int>(2 * number_edges), std::vector<int>(nodes + 1) };
+  CsrGraph csr { std::vector<NodeId>(2 * number_edges), std::vector<EdgeIndex>(nodes + 1) };
 
-  for (int i = 1; i < csr.offsets.size(); i++)
+  for (NodeId i = 1; i < std::ssize(csr.offsets); i++)
     csr.offsets[i] = degree[i - 1] + csr.offsets[i - 1];
 
-  assert(csr.offsets[csr.offsets.size() - 1] == 2 * number_edges &&
-         csr.offsets[csr.offsets.size() - 1] == csr.edges.size());
+  assert(csr.offsets[nodes] == 2 * number_edges &&
+         csr.offsets[nodes] == std::ssize(csr.edges));
 
-  std::vector<int> neighbours_added(nodes, 0);
+  std::vector<NodeId> neighbours_added(nodes, 0);
   for (const auto &edge : hrg_edges)
   {
     assert(csr.offsets[edge.first] + neighbours_added[edge.first] < csr.offsets[edge.first + 1]);
@@ -49,10 +49,10 @@ CsrGraph HrgGenerator::createCsr(const std::vector<std::pair<int, int>> &hrg_edg
     ++neighbours_added[edge.second];
   }
 
-  for (int u = 0; u < nodes; u++)
+  for (NodeId u = 0; u < nodes; u++)
     assert(neighbours_added[u] == degree[u]);
 
-  assert(csr.offsets.size() - 1 == nodes);
+  assert(std::ssize(csr.offsets) - 1 == nodes);
 
   return csr;
 }

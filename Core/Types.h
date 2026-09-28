@@ -1,10 +1,16 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#include <cstdint>
 #include <vector>
 
+// Node IDs and per-node counts (degrees). 32 bit: hypergirgs itself uses int IDs.
+using NodeId = std::int32_t;
+// Positions in CsrGraph::edges (offsets, edge counts). 64 bit: 2|E| exceeds INT32_MAX at ~2e8 nodes.
+using EdgeIndex = std::int64_t;
+
 struct Hyperparameters {
-  int n{100000};
+  NodeId n{100000};
   float alpha{0.75f};
   float temperature{0.0f};
   float deg{10.0f};
@@ -20,8 +26,8 @@ struct LubyResult {
 };
 
 struct CsrGraph {
-  std::vector<int> edges;
-  std::vector<int> offsets;
+  std::vector<NodeId> edges;
+  std::vector<EdgeIndex> offsets;
 };
 
 #endif
