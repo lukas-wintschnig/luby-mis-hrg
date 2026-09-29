@@ -39,6 +39,7 @@ add_executable(benchmark_hrg
     Algorithms/HrgGenerator.cpp
     Core/CommandLine.cpp
     Core/CsvWriter.cpp
+    Analysis/DecisionStats.cpp
 )
 
 target_link_libraries(benchmark_hrg PRIVATE

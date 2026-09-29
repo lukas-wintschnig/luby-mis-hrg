@@ -1,5 +1,6 @@
 #include "Algorithms/HrgGenerator.h"
 #include "Algorithms/LubyAlgorithm.h"
+#include "Analysis/DecisionStats.h"
 #include "Core/CommandLine.h"
 #include "Core/CsvWriter.h"
 #include "Core/Types.h"
@@ -82,31 +83,44 @@ int main(int argc, char **argv)
                  run, luby_seed, result.rounds_completed, mis_size, luby_ms,
                  is_valid ? "valid" : "NOT valid");
 
-    if (!config->csv_path.empty())
-    {
-      const RunRecord record {
-        .n = params.n,
-        .alpha = params.alpha,
-        .temperature = params.temperature,
-        .deg = params.deg,
-        .rseed = params.rseed,
-        .aseed = params.aseed,
-        .sseed = params.sseed,
-        .num_edges = num_edges,
-        .max_degree = max_degree,
-        .variant = config->variant,
-        .luby_seed = luby_seed,
-        .rounds = result.rounds_completed,
-        .mis_size = mis_size,
-        .mis_valid = is_valid,
-        .generate_ms = generate_ms,
-        .csr_ms = csr_ms,
-        .luby_ms = luby_ms,
-      };
+    const RunRecord record {
+      .n = params.n,
+      .alpha = params.alpha,
+      .temperature = params.temperature,
+      .deg = params.deg,
+      .rseed = params.rseed,
+      .aseed = params.aseed,
+      .sseed = params.sseed,
+      .num_edges = num_edges,
+      .max_degree = max_degree,
+      .variant = config->variant,
+      .luby_seed = luby_seed,
+      .rounds = result.rounds_completed,
+      .mis_size = mis_size,
+      .mis_valid = is_valid,
+      .generate_ms = generate_ms,
+      .csr_ms = csr_ms,
+      .luby_ms = luby_ms,
+    };
 
-      if (!CsvWriter::appendRecord(config->csv_path, record))
-        return 1;
+    if (!config->csv_path.empty() && !CsvWriter::appendRecord(config->csv_path, record))
+      return 1;
+
+    // Decision statistics rely on a verified result (all decision rounds in range)
+    const bool wants_stats = !config->round_csv_path.empty() || !config->degree_csv_path.empty();
+    if (wants_stats && !is_valid)
+    {
+      std::println(stderr, "Run {}: result is invalid, skipping decision statistics", run);
+      continue;
     }
+
+    if (!config->round_csv_path.empty() &&
+        !CsvWriter::appendRoundStats(config->round_csv_path, record, DecisionStats::perRound(result)))
+      return 1;
+
+    if (!config->degree_csv_path.empty() &&
+        !CsvWriter::appendDegreeStats(config->degree_csv_path, record, DecisionStats::perDegreeBin(csr, result)))
+      return 1;
   }
 
   // Non-zero exit code lets a runner script detect an invalid MIS
