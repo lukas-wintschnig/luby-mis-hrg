@@ -6,7 +6,7 @@
 
 namespace LubyAlgorithm
 {
-  LubyResult luby(const CsrGraph &csr);
+  LubyResult luby(const CsrGraph &csr, std::uint32_t seed);
 }
 
 #endif

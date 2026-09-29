@@ -1,18 +1,57 @@
-#include "Algorithms/LubyAlgorithm.h"
 #include "Algorithms/HrgGenerator.h"
+#include "Algorithms/LubyAlgorithm.h"
+#include "Core/CommandLine.h"
+#include "Core/CsvWriter.h"
 #include "Core/Types.h"
 #include "Verifier/Verifier.h"
 
+#include <algorithm>
 #include <chrono>
+#include <cstdint>
+#include <optional>
 #include <print>
 
-int main() {
-  Hyperparameters params;
+namespace
+{
+  using Clock = std::chrono::steady_clock;
 
-  CsrGraph csr;
+  double millisecondsSince(Clock::time_point start)
   {
+    return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
+  }
+
+  NodeId maxDegree(const CsrGraph &csr)
+  {
+    const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
+
+    EdgeIndex max_degree = 0;
+    for (NodeId u = 0; u < nodes; u++)
+      max_degree = std::max(max_degree, csr.offsets[u + 1] - csr.offsets[u]);
+
+    return static_cast<NodeId>(max_degree);
+  }
+}
+
+int main(int argc, char **argv)
+{
+  const std::optional<RunConfig> config = CommandLine::parse(argc, argv);
+  if (!config)
+    return 2;
+
+  const Hyperparameters &params = config->graph;
+
+  // Scope: the edge list is freed before Luby runs
+  CsrGraph csr;
+  double generate_ms = 0.0;
+  double csr_ms = 0.0;
+  {
+    auto start_time = Clock::now();
     std::vector<std::pair<int, int>> edges = HrgGenerator::generateEdges(params);
+    generate_ms = millisecondsSince(start_time);
+
+    start_time = Clock::now();
     csr = HrgGenerator::createCsr(edges, params.n);
+    csr_ms = millisecondsSince(start_time);
   }
 
   #ifndef NDEBUG
@@ -20,22 +59,56 @@ int main() {
     std::println("Verifier didn't throw!");
   #endif
 
-  auto start_time = std::chrono::steady_clock::now();
-  LubyResult result = LubyAlgorithm::luby(csr);
-  auto end_time = std::chrono::steady_clock::now();
+  const EdgeIndex num_edges = std::ssize(csr.edges) / 2;
+  const NodeId max_degree = maxDegree(csr);
+  std::println("Graph: n = {}, m = {}, max degree = {} (generate {:.1f} ms, CSR {:.1f} ms)",
+               params.n, num_edges, max_degree, generate_ms, csr_ms);
 
-  std::chrono::duration<double, std::milli> elapsed = end_time - start_time;
+  bool all_valid = true;
+  for (int run = 0; run < config->runs; run++)
+  {
+    const std::uint32_t luby_seed = config->luby_seed + static_cast<std::uint32_t>(run);
 
-  std::println("Rounds completed: {}", result.rounds_completed);
-  std::println("The algorithm took: {}", elapsed);
+    const auto start_time = Clock::now();
+    const LubyResult result = LubyAlgorithm::luby(csr, luby_seed);
+    const double luby_ms = millisecondsSince(start_time);
 
+    const bool is_valid = Verifier::verifyLubyResult(csr, result);
+    all_valid = all_valid && is_valid;
 
-  bool is_valid = Verifier::verifyLubyResult(csr, result);
+    const NodeId mis_size = static_cast<NodeId>(std::count(result.in_mis.begin(), result.in_mis.end(), true));
 
-  if (is_valid)
-    std::println("MIS is valid");
-  else
-    std::println("MIS is NOT valid");
+    std::println("Run {} (seed {}): {} rounds, MIS size {}, {:.2f} ms, MIS is {}",
+                 run, luby_seed, result.rounds_completed, mis_size, luby_ms,
+                 is_valid ? "valid" : "NOT valid");
 
-  return 0;
+    if (!config->csv_path.empty())
+    {
+      const RunRecord record {
+        .n = params.n,
+        .alpha = params.alpha,
+        .temperature = params.temperature,
+        .deg = params.deg,
+        .rseed = params.rseed,
+        .aseed = params.aseed,
+        .sseed = params.sseed,
+        .num_edges = num_edges,
+        .max_degree = max_degree,
+        .variant = config->variant,
+        .luby_seed = luby_seed,
+        .rounds = result.rounds_completed,
+        .mis_size = mis_size,
+        .mis_valid = is_valid,
+        .generate_ms = generate_ms,
+        .csr_ms = csr_ms,
+        .luby_ms = luby_ms,
+      };
+
+      if (!CsvWriter::appendRecord(config->csv_path, record))
+        return 1;
+    }
+  }
+
+  // Non-zero exit code lets a runner script detect an invalid MIS
+  return all_valid ? 0 : 1;
 }

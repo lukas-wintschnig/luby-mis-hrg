@@ -1,28 +1,31 @@
 #include "LubyAlgorithm.h"
 
+#include "../Extern/XoshiroCpp.hpp"
+
 #include <cassert>
-#include <cstdlib>
 #include <print>
 
-LubyResult LubyAlgorithm::luby(const CsrGraph &csr)
+LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed)
 {
   const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
 
   std::vector<bool> active(nodes, true);
   std::vector<bool> in_mis(nodes, false);
-  std::vector<float> random_val(nodes);
+  std::vector<std::uint32_t> random_val(nodes);
+
+  XoshiroCpp::Xoshiro256StarStar rng(seed);
 
   NodeId num_active {nodes};
   int rounds_completed {0};
   while (num_active > 0)
   {
-    // Phase 1: Draw random number [0,1]
+    // Phase 1: Draw random 32-bit number
     for (NodeId u = 0; u < nodes; u++)
     {
       if (!active[u])
         continue;
 
-      random_val[u] = static_cast<float>(rand()) / RAND_MAX;
+      random_val[u] = rng() >> 32;
     }
 
     // Phase 2: Determine winner (lower number -> lower id)

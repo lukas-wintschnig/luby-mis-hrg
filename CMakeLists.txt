@@ -37,6 +37,8 @@ add_executable(benchmark_hrg
     Algorithms/LubyAlgorithm.cpp
     Verifier/Verifier.cpp
     Algorithms/HrgGenerator.cpp
+    Core/CommandLine.cpp
+    Core/CsvWriter.cpp
 )
 
 target_link_libraries(benchmark_hrg PRIVATE

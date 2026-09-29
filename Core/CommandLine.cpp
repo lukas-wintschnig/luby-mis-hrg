@@ -1,0 +1,125 @@
+#include "CommandLine.h"
+
+#include <charconv>
+#include <cstdio>
+#include <cstdlib>
+#include <print>
+#include <string_view>
+#include <system_error>
+
+namespace
+{
+  void printUsage(const char *program)
+  {
+    const RunConfig defaults;
+    std::println(stderr,
+                 "Usage: {} [options]\n"
+                 "\n"
+                 "Graph (hypergirgs):\n"
+                 "  --n <int>             number of nodes                (default {})\n"
+                 "  --alpha <float>       power-law parameter            (default {})\n"
+                 "  --temperature <float> temperature T, 0 = threshold   (default {})\n"
+                 "  --deg <float>         expected average degree        (default {})\n"
+                 "  --rseed <int>         seed for the radii             (default {})\n"
+                 "  --aseed <int>         seed for the angles            (default {})\n"
+                 "  --sseed <int>         seed for the edge sampling     (default {})\n"
+                 "\n"
+                 "Algorithm:\n"
+                 "  --variant <name>      algorithm variant: luby        (default {})\n"
+                 "  --luby-seed <uint>    seed of the first run          (default {})\n"
+                 "  --runs <int>          Luby runs on the same graph    (default {})\n"
+                 "\n"
+                 "Output:\n"
+                 "  --csv <path>          append one row per run to this CSV file\n"
+                 "  --help                show this message",
+                 program,
+                 defaults.graph.n, defaults.graph.alpha, defaults.graph.temperature, defaults.graph.deg,
+                 defaults.graph.rseed, defaults.graph.aseed, defaults.graph.sseed,
+                 defaults.variant, defaults.luby_seed, defaults.runs);
+  }
+
+  // Parses the whole string as a number. Rejects trailing characters (e.g. "10k") and overflow.
+  template <typename T>
+  bool parseNumber(std::string_view text, T &out)
+  {
+    const char *first = text.data();
+    const char *last = text.data() + text.size();
+    const auto [ptr, ec] = std::from_chars(first, last, out);
+    return ec == std::errc{} && ptr == last;
+  }
+
+  bool isKnownVariant(std::string_view variant)
+  {
+    // Add new variants here once they are implemented
+    return variant == "luby";
+  }
+}
+
+std::optional<RunConfig> CommandLine::parse(int argc, char **argv)
+{
+  RunConfig config;
+
+  for (int i = 1; i < argc; i++)
+  {
+    const std::string_view option = argv[i];
+
+    if (option == "--help" || option == "-h")
+    {
+      printUsage(argv[0]);
+      std::exit(0);
+    }
+
+    if (i + 1 >= argc)
+    {
+      std::println(stderr, "Missing value for option {}\n", option);
+      printUsage(argv[0]);
+      return std::nullopt;
+    }
+    const std::string_view value = argv[++i];
+
+    bool is_valid = false;
+    if (option == "--n")
+      is_valid = parseNumber(value, config.graph.n) && config.graph.n > 0;
+    else if (option == "--alpha")
+      is_valid = parseNumber(value, config.graph.alpha);
+    else if (option == "--temperature")
+      is_valid = parseNumber(value, config.graph.temperature);
+    else if (option == "--deg")
+      is_valid = parseNumber(value, config.graph.deg);
+    else if (option == "--rseed")
+      is_valid = parseNumber(value, config.graph.rseed);
+    else if (option == "--aseed")
+      is_valid = parseNumber(value, config.graph.aseed);
+    else if (option == "--sseed")
+      is_valid = parseNumber(value, config.graph.sseed);
+    else if (option == "--variant")
+    {
+      config.variant = value;
+      is_valid = isKnownVariant(value);
+    }
+    else if (option == "--luby-seed")
+      is_valid = parseNumber(value, config.luby_seed);
+    else if (option == "--runs")
+      is_valid = parseNumber(value, config.runs) && config.runs > 0;
+    else if (option == "--csv")
+    {
+      config.csv_path = value;
+      is_valid = !value.empty();
+    }
+    else
+    {
+      std::println(stderr, "Unknown option {}\n", option);
+      printUsage(argv[0]);
+      return std::nullopt;
+    }
+
+    if (!is_valid)
+    {
+      std::println(stderr, "Invalid value '{}' for option {}\n", value, option);
+      printUsage(argv[0]);
+      return std::nullopt;
+    }
+  }
+
+  return config;
+}
