@@ -78,7 +78,7 @@ int main(int argc, char **argv)
 
     const NodeId mis_size = static_cast<NodeId>(std::count(result.in_mis.begin(), result.in_mis.end(), true));
 
-    std::println("Run {} (seed {}): {} rounds, MIS size {}, {:.2f} ms, MIS is {}",
+    std::println("Run {} (seed {}): {} rounds, MIS size {}, {:.2f} ms, Result is {}",
                  run, luby_seed, result.rounds_completed, mis_size, luby_ms,
                  is_valid ? "valid" : "NOT valid");
 

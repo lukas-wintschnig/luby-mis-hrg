@@ -2,6 +2,7 @@
 
 #include "../Extern/XoshiroCpp.hpp"
 
+#include <algorithm>
 #include <cassert>
 #include <print>
 
@@ -9,14 +10,19 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed)
 {
   const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
 
+  LubyResult result {
+    0,
+    std::vector<bool>(nodes, false),
+    std::vector<std::int8_t>(nodes, -1)
+  };
+
   std::vector<bool> active(nodes, true);
-  std::vector<bool> in_mis(nodes, false);
   std::vector<std::uint32_t> random_val(nodes);
 
   XoshiroCpp::Xoshiro256StarStar rng(seed);
 
   NodeId num_active {nodes};
-  int rounds_completed {0};
+
   while (num_active > 0)
   {
     // Phase 1: Draw random 32-bit number
@@ -57,10 +63,11 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed)
     // Phase 3: Winners join the MIS, their neighbours drop out
     for (const auto &winner : winners)
     {
-      in_mis[winner] = true;
+      result.in_mis[winner] = true;
       if (active[winner])
       {
         active[winner] = false;
+        result.decision_round[winner] = result.rounds_completed;
         --num_active;
       }
 
@@ -72,11 +79,16 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed)
         if (active[neighbour_of_winner])
         {
           active[neighbour_of_winner] = false;
+          result.decision_round[neighbour_of_winner] = result.rounds_completed;
           --num_active;
         }
       }
     }
-    rounds_completed++;
+    if (result.rounds_completed < INT8_MAX)
+      result.rounds_completed++;
+    else
+      throw std::runtime_error("rounds_completed overflow");
   }
-  return LubyResult {rounds_completed, in_mis};
+
+  return result;
 }

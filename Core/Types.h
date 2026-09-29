@@ -21,8 +21,9 @@ struct Hyperparameters {
 };
 
 struct LubyResult {
-  int rounds_completed;
+  std::int8_t rounds_completed;
   std::vector<bool> in_mis;
+  std::vector<std::int8_t> decision_round;
 };
 
 struct CsrGraph {

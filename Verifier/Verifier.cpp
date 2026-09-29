@@ -41,6 +41,18 @@ bool Verifier::verifyLubyResult(const CsrGraph &csr, const LubyResult &result)
         return false;
     }
   }
+
+  const auto it_1 = std::find(result.decision_round.begin(), result.decision_round.end(), -1);
+  if (it_1 != result.decision_round.end())
+    return false;
+
+  if (result.decision_round.size() > 0)
+  {
+    const auto max_val = *std::max_element(result.decision_round.begin(), result.decision_round.end());
+    if (max_val != result.rounds_completed - 1)
+      return false;
+  }
+
   return true;
 }
 

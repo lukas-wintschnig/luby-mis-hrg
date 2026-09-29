@@ -28,7 +28,10 @@ CsrGraph HrgGenerator::createCsr(const std::vector<std::pair<int, int>> &hrg_edg
     degree[edge.second]++;
   }
 
-  CsrGraph csr { std::vector<NodeId>(2 * number_edges), std::vector<EdgeIndex>(nodes + 1) };
+  CsrGraph csr {
+    std::vector<NodeId>(2 * number_edges),
+    std::vector<EdgeIndex>(nodes + 1)
+  };
 
   for (NodeId i = 1; i < std::ssize(csr.offsets); i++)
     csr.offsets[i] = degree[i - 1] + csr.offsets[i - 1];

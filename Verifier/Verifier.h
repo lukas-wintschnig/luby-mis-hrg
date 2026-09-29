@@ -10,6 +10,4 @@ namespace Verifier
   void verifyCsr(const CsrGraph &csr);
 }
 
-
-
 #endif
