@@ -20,6 +20,12 @@ struct Hyperparameters {
   int sseed{123};
 };
 
+enum class Variant {
+  Luby,
+  LubyHighDeg,
+  LubyLowDeg,
+};
+
 struct LubyResult {
   std::int8_t rounds_completed;
   std::vector<bool> in_mis;

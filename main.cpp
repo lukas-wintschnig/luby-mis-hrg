@@ -71,7 +71,7 @@ int main(int argc, char **argv)
     const std::uint32_t luby_seed = config->luby_seed + static_cast<std::uint32_t>(run);
 
     const auto start_time = Clock::now();
-    const LubyResult result = LubyAlgorithm::luby(csr, luby_seed);
+    const LubyResult result = LubyAlgorithm::luby(csr, luby_seed, config->variant);
     const double luby_ms = millisecondsSince(start_time);
 
     const bool is_valid = Verifier::verifyLubyResult(csr, result);
@@ -93,7 +93,7 @@ int main(int argc, char **argv)
       .sseed = params.sseed,
       .num_edges = num_edges,
       .max_degree = max_degree,
-      .variant = config->variant,
+      .variant = std::string(CommandLine::variantName(config->variant)),
       .luby_seed = luby_seed,
       .rounds = result.rounds_completed,
       .mis_size = mis_size,

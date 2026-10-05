@@ -5,8 +5,10 @@
 #include <algorithm>
 #include <cassert>
 #include <print>
+#include <stdexcept>
+#include <tuple>
 
-LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed)
+LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed, const Variant variant)
 {
   const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
 
@@ -18,6 +20,27 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed)
 
   std::vector<bool> active(nodes, true);
   std::vector<std::uint32_t> random_val(nodes);
+
+  std::vector<NodeId> key(nodes, 0);
+  switch (variant)
+  {
+    case Variant::Luby: // Standard luby, no changes
+      break;
+    case Variant::LubyHighDeg: // Prioritize high degrees. Negate degrees, so that the comparison later can stay the same: e.g. 48 > 35 <-> -48 < -35
+      for (NodeId u = 0; u < nodes; u++)
+      {
+        const NodeId degree = static_cast<NodeId>(csr.offsets[u + 1] - csr.offsets[u]);
+        key[u] = -degree;
+      }
+      break;
+    case Variant::LubyLowDeg: // Prioritize low degrees
+      for (NodeId u = 0; u < nodes; u++)
+      {
+        const NodeId degree = static_cast<NodeId>(csr.offsets[u + 1] - csr.offsets[u]);
+        key[u] = degree;
+      }
+      break;
+  }
 
   XoshiroCpp::Xoshiro256StarStar rng(seed);
 
@@ -34,7 +57,7 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed)
       random_val[u] = rng() >> 32;
     }
 
-    // Phase 2: Determine winner (lower number -> lower id)
+    // Phase 2: Determine winners: smaller (key, random value, ID) than every active neighbour
     std::vector<NodeId> winners;
     for (NodeId u = 0; u < nodes; u++)
     {
@@ -50,7 +73,7 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed)
         if (!active[neighbour])
           continue;
 
-        if ((random_val[neighbour] == random_val[u] && neighbour < u) || random_val[neighbour] < random_val[u])
+        if (std::tie(key[neighbour], random_val[neighbour], neighbour) < std::tie(key[u], random_val[u], u))
         {
           is_winner = false;
           break;

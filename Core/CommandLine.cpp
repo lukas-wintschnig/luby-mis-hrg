@@ -6,6 +6,7 @@
 #include <print>
 #include <string_view>
 #include <system_error>
+#include <utility>
 
 namespace
 {
@@ -16,18 +17,18 @@ namespace
                  "Usage: {} [options]\n"
                  "\n"
                  "Graph (hypergirgs):\n"
-                 "  --n <int>             number of nodes                (default {})\n"
-                 "  --alpha <float>       power-law parameter            (default {})\n"
-                 "  --temperature <float> temperature T, 0 = threshold   (default {})\n"
-                 "  --deg <float>         expected average degree        (default {})\n"
-                 "  --rseed <int>         seed for the radii             (default {})\n"
-                 "  --aseed <int>         seed for the angles            (default {})\n"
-                 "  --sseed <int>         seed for the edge sampling     (default {})\n"
+                 "  --n <int>             number of nodes                     (default {})\n"
+                 "  --alpha <float>       power-law parameter                 (default {})\n"
+                 "  --temperature <float> temperature T, 0 = threshold        (default {})\n"
+                 "  --deg <float>         expected average degree             (default {})\n"
+                 "  --rseed <int>         seed for the radii                  (default {})\n"
+                 "  --aseed <int>         seed for the angles                 (default {})\n"
+                 "  --sseed <int>         seed for the edge sampling          (default {})\n"
                  "\n"
                  "Algorithm:\n"
-                 "  --variant <name>      algorithm variant: luby        (default {})\n"
-                 "  --luby-seed <uint>    seed of the first run          (default {})\n"
-                 "  --runs <int>          Luby runs on the same graph    (default {})\n"
+                 "  --variant <name>      luby | luby-highdeg | luby-lowdeg   (default {})\n"
+                 "  --luby-seed <uint>    seed of the first run               (default {})\n"
+                 "  --runs <int>          Luby runs on the same graph         (default {})\n"
                  "\n"
                  "Output:\n"
                  "  --csv <path>          append one row per run to this CSV file\n"
@@ -37,10 +38,9 @@ namespace
                  program,
                  defaults.graph.n, defaults.graph.alpha, defaults.graph.temperature, defaults.graph.deg,
                  defaults.graph.rseed, defaults.graph.aseed, defaults.graph.sseed,
-                 defaults.variant, defaults.luby_seed, defaults.runs);
+                 CommandLine::variantName(defaults.variant), defaults.luby_seed, defaults.runs);
   }
 
-  // Parses the whole string as a number. Rejects trailing characters (e.g. "10k") and overflow.
   template <typename T>
   bool parseNumber(std::string_view text, T &out)
   {
@@ -50,10 +50,18 @@ namespace
     return ec == std::errc{} && ptr == last;
   }
 
-  bool isKnownVariant(std::string_view variant)
+  bool parseVariant(std::string_view text, Variant &out)
   {
-    // Add new variants here once they are implemented
-    return variant == "luby";
+    if (text == "luby")
+      out = Variant::Luby;
+    else if (text == "luby-highdeg")
+      out = Variant::LubyHighDeg;
+    else if (text == "luby-lowdeg")
+      out = Variant::LubyLowDeg;
+    else
+      return false;
+
+    return true;
   }
 }
 
@@ -95,10 +103,7 @@ std::optional<RunConfig> CommandLine::parse(int argc, char **argv)
     else if (option == "--sseed")
       is_valid = parseNumber(value, config.graph.sseed);
     else if (option == "--variant")
-    {
-      config.variant = value;
-      is_valid = isKnownVariant(value);
-    }
+      is_valid = parseVariant(value, config.variant);
     else if (option == "--luby-seed")
       is_valid = parseNumber(value, config.luby_seed);
     else if (option == "--runs")
@@ -134,4 +139,15 @@ std::optional<RunConfig> CommandLine::parse(int argc, char **argv)
   }
 
   return config;
+}
+
+std::string_view CommandLine::variantName(const Variant variant)
+{
+  switch (variant)
+  {
+    case Variant::Luby:        return "luby";
+    case Variant::LubyHighDeg: return "luby-highdeg";
+    case Variant::LubyLowDeg:  return "luby-lowdeg";
+  }
+  std::unreachable();
 }
