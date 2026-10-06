@@ -3,6 +3,7 @@
 #include "../Extern/XoshiroCpp.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cassert>
 #include <print>
 #include <stdexcept>
@@ -33,11 +34,25 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed, co
         key[u] = -degree;
       }
       break;
+    case Variant::LubyHighDegClasses: // Prioritizes higher classes. Puts the degrees in classes of power 2.
+      for (NodeId u = 0; u < nodes; u++)
+      {
+        const NodeId degree = static_cast<NodeId>(csr.offsets[u + 1] - csr.offsets[u]);
+        key[u] = -std::bit_width(static_cast<std::uint32_t>(degree));
+      }
+      break;
     case Variant::LubyLowDeg: // Prioritize low degrees
       for (NodeId u = 0; u < nodes; u++)
       {
         const NodeId degree = static_cast<NodeId>(csr.offsets[u + 1] - csr.offsets[u]);
         key[u] = degree;
+      }
+      break;
+    case Variant::LubyLowDegClasses: // Prioritizes lower classes. Puts the degrees in classes of power 2.
+      for (NodeId u = 0; u < nodes; u++)
+      {
+        const NodeId degree = static_cast<NodeId>(csr.offsets[u + 1] - csr.offsets[u]);
+        key[u] = std::bit_width(static_cast<std::uint32_t>(degree));
       }
       break;
   }

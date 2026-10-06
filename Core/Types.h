@@ -23,7 +23,9 @@ struct Hyperparameters {
 enum class Variant {
   Luby,
   LubyHighDeg,
+  LubyHighDegClasses,
   LubyLowDeg,
+  LubyLowDegClasses,
 };
 
 struct LubyResult {

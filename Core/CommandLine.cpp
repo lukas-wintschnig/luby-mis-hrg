@@ -26,7 +26,7 @@ namespace
                  "  --sseed <int>         seed for the edge sampling          (default {})\n"
                  "\n"
                  "Algorithm:\n"
-                 "  --variant <name>      luby | luby-highdeg | luby-lowdeg   (default {})\n"
+                 "  --variant <name>      name of the luby algo to choose     (default {})\n"
                  "  --luby-seed <uint>    seed of the first run               (default {})\n"
                  "  --runs <int>          Luby runs on the same graph         (default {})\n"
                  "\n"
@@ -58,7 +58,11 @@ namespace
       out = Variant::LubyHighDeg;
     else if (text == "luby-lowdeg")
       out = Variant::LubyLowDeg;
-    else
+    else if (text == "luby-lowdeg-classes")
+      out = Variant::LubyLowDegClasses;
+    else if (text == "luby-highdeg-classes")
+      out = Variant::LubyHighDegClasses;
+    else 
       return false;
 
     return true;
@@ -145,9 +149,11 @@ std::string_view CommandLine::variantName(const Variant variant)
 {
   switch (variant)
   {
-    case Variant::Luby:        return "luby";
-    case Variant::LubyHighDeg: return "luby-highdeg";
-    case Variant::LubyLowDeg:  return "luby-lowdeg";
+    case Variant::Luby:               return "luby";
+    case Variant::LubyHighDeg:        return "luby-highdeg";
+    case Variant::LubyLowDeg:         return "luby-lowdeg";
+    case Variant::LubyLowDegClasses:  return "luby-lowdeg-classes";
+    case Variant::LubyHighDegClasses: return "luby-highdeg-classes";
   }
   std::unreachable();
 }

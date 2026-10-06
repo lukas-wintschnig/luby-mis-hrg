@@ -17,14 +17,16 @@ import pandas as pd
 from matplotlib.ticker import MaxNLocator
 
 BINARY = "build-profile/benchmark_hrg"
-NS = [10**3, 10**4, 10**5, 10**6, 10**7]
-VARIANTS = ["luby", "luby-highdeg", "luby-lowdeg"]
+NS = [10**3, 10**4, 10**5, 10**6, 10**7, 10**8]
+VARIANTS = ["luby", "luby-highdeg", "luby-highdeg-classes", "luby-lowdeg", "luby-lowdeg-classes"]
 
 # Fixed color per luby variant which is then used throughout all plots
 STYLE = {
-    "luby":          ("#2a78d6", "o"),
-    "luby-highdeg":  ("#eb6834", "s"),
-    "luby-lowdeg":   ("#1baf7a", "D"),
+    "luby":                 ("#2a78d6", "o"),
+    "luby-highdeg":         ("#eb6834", "s"),
+    "luby-lowdeg":          ("#1baf7a", "D"),
+    "luby-lowdeg-classes":  ("#eda100", "^"),
+    "luby-highdeg-classes": ("#e87ba4", "v"),
 }
 EXTRA_STYLES = [("#eda100", "v"), ("#e87ba4", "P"), ("#4a3aa7", "X")]
 

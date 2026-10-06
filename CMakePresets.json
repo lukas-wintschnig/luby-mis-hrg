@@ -25,7 +25,7 @@
       "inherits": "base",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "g++-14"
+        "CMAKE_CXX_COMPILER": "g++-15"
       }
     },
     {
