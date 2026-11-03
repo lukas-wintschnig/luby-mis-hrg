@@ -54,9 +54,10 @@ def run(out):
             for variant in VARIANTS:
                 print(f"n={n} graph={g} variant={variant}", flush=True)
                 # All variants run on the same graphs and Luby seeds, so runs can be compared pairwise
+                # hypergirgs seeds each thread with seed + thread id, so seeds must lie further apart than the thread count
                 subprocess.run([
                     BINARY, "--n", str(n),
-                    "--rseed", str(3 * g + 1), "--aseed", str(3 * g + 2), "--sseed", str(3 * g + 3),
+                    "--rseed", str(1000 * g + 1), "--aseed", str(1000 * g + 301), "--sseed", str(1000 * g + 601),
                     "--variant", variant, "--runs", str(luby_runs),
                     "--csv", out / "runs.csv",
                     "--round-csv", out / "rounds.csv",
