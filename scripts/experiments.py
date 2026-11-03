@@ -4,7 +4,7 @@
 # ///
 """Run Luby experiments and plot the results. Run from the repository root:
 
-    uv run scripts/experiments.py run  results/<name>
+    uv run scripts/experiments.py run  results/<name> [target average degree, default 10]
     uv run scripts/experiments.py plot results/<name>
 """
 
@@ -34,29 +34,30 @@ EXTRA_STYLES = [("#eda100", "v"), ("#e87ba4", "P"), ("#4a3aa7", "X")]
 N_BLUES = ["#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b"]
 
 
-def repetitions(n):
-    """(graphs, Luby runs per graph)"""
+def repetitions(n, deg):
+    """(graphs, Luby runs per graph). The main experiment (deg = 10) uses more graphs for large n"""
+    main = deg == 10
     if n <= 10**6:
         return 20, 50
     if n <= 10**7:
-        return 10, 20
-    return 5, 10
+        return (20, 20) if main else (10, 20)
+    return (10, 10) if main else (5, 10)
 
 
-def run(out):
+def run(out, deg):
     if (out / "runs.csv").exists():
         sys.exit(f"{out} already contains results - choose another folder.")
     out.mkdir(parents=True, exist_ok=True)
 
     for n in NS:
-        graphs, luby_runs = repetitions(n)
+        graphs, luby_runs = repetitions(n, deg)
         for g in range(graphs):
             for variant in VARIANTS:
-                print(f"n={n} graph={g} variant={variant}", flush=True)
+                print(f"deg={deg} n={n} graph={g} variant={variant}", flush=True)
                 # All variants run on the same graphs and Luby seeds, so runs can be compared pairwise
                 # hypergirgs seeds each thread with seed + thread id, so seeds must lie further apart than the thread count
                 subprocess.run([
-                    BINARY, "--n", str(n),
+                    BINARY, "--n", str(n), "--deg", str(deg),
                     "--rseed", str(1000 * g + 1), "--aseed", str(1000 * g + 301), "--sseed", str(1000 * g + 601),
                     "--variant", variant, "--runs", str(luby_runs),
                     "--csv", out / "runs.csv",
@@ -189,7 +190,11 @@ def plot(out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("run", "plot"):
+    is_run = len(sys.argv) in (3, 4) and sys.argv[1] == "run"
+    is_plot = len(sys.argv) == 3 and sys.argv[1] == "plot"
+    if not (is_run or is_plot):
         sys.exit(__doc__)
-    command = run if sys.argv[1] == "run" else plot
-    command(Path(sys.argv[2]))
+    if is_run:
+        run(Path(sys.argv[2]), float(sys.argv[3]) if len(sys.argv) == 4 else 10.0)
+    else:
+        plot(Path(sys.argv[2]))
