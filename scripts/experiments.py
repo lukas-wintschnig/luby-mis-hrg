@@ -72,6 +72,13 @@ def style(variant):
     return STYLE[variant]
 
 
+def n_label(n):
+    """Legend label in powers of ten, e.g. n = 10^3 or n = 2·10^7"""
+    mantissa, exponent = f"{n:.0e}".split("e")
+    power = f"10^{{{int(exponent)}}}"
+    return f"$n = {power}$" if mantissa == "1" else f"$n = {mantissa} \\cdot {power}$"
+
+
 def n_colours(ns):
     ns = sorted(ns)
     step = (len(N_BLUES) - 1) / max(len(ns) - 1, 1)
@@ -124,8 +131,8 @@ def plot_decision_rounds(degrees, plots):
     for variant, data in pooled.groupby("variant"):
         fig, (ax_mean, ax_max) = plt.subplots(1, 2, figsize=(11, 4))
         for n, d in data.groupby("n"):
-            ax_mean.plot(d.degree_min, d.mean_round, color=colours[n], marker="o", label=f"n = {n:.0e}")
-            ax_max.plot(d.degree_min, d.max_round, color=colours[n], marker="o", label=f"n = {n:.0e}")
+            ax_mean.plot(d.degree_min, d.mean_round, color=colours[n], marker="o", label=n_label(n))
+            ax_max.plot(d.degree_min, d.max_round, color=colours[n], marker="o", label=n_label(n))
         ax_mean.set(ylabel="mean decision round", title=f"{variant}: mean")
         ax_max.set(ylabel="latest decision round", title=f"{variant}: latest")
         for ax in (ax_mean, ax_max):
@@ -145,7 +152,7 @@ def plot_active(runs, rounds, plots):
             decided = d.groupby("round").decided.sum()
             active = 1 - decided.cumsum() / (n * runs_per_n[(variant, n)])
             active = active[active > 0]  # log axis
-            ax.plot(active.index + 1, active, color=colours[n], marker="o", label=f"n = {n:.0e}")
+            ax.plot(active.index + 1, active, color=colours[n], marker="o", label=n_label(n))
         ax.set(yscale="log", xlabel="after round", ylabel="share of nodes still active", title=variant)
         ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.legend()
