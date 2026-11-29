@@ -65,7 +65,7 @@ int main(int argc, char **argv)
   std::println("Graph: n = {}, m = {}, max degree = {} (generate {:.1f} ms, CSR {:.1f} ms)",
                params.n, num_edges, max_degree, generate_ms, csr_ms);
 
-  bool is_shattering = (config->variant == Variant::Shattering);
+  const bool is_shattering = (config->variant == Variant::Shattering);
 
   bool all_valid = true;
   for (int run = 0; run < config->runs; run++)
@@ -73,23 +73,15 @@ int main(int argc, char **argv)
     const std::uint32_t luby_seed = config->luby_seed + static_cast<std::uint32_t>(run);
 
     const auto start_time = Clock::now();
-    LubyResult result = is_shattering ? LubyAlgorithm::shattering(csr, luby_seed) : LubyAlgorithm::luby(csr, luby_seed, config->variant);
+    const LubyResult result = is_shattering ? LubyAlgorithm::shattering(csr, luby_seed)
+                                            : LubyAlgorithm::luby(csr, luby_seed, config->variant);
     const double luby_ms = millisecondsSince(start_time);
 
-    bool is_valid = false;
-
-    if (is_shattering)
-      is_valid = Verifier::verifyShatteringResult(csr, result);
-    else
-      is_valid = Verifier::verifyLubyResult(csr, result);
-
+    const bool is_valid = is_shattering ? Verifier::verifyShatteringResult(csr, result)
+                                        : Verifier::verifyLubyResult(csr, result);
     all_valid = all_valid && is_valid;
 
     const NodeId mis_size = static_cast<NodeId>(std::count(result.in_mis.begin(), result.in_mis.end(), true));
-
-    std::println("Run {} (seed {}): {} rounds, MIS size {}, {:.2f} ms, Result is {}",
-                 run, luby_seed, result.rounds_completed, mis_size, luby_ms,
-                 is_valid ? "valid" : "NOT valid");
 
     const RunRecord record {
       .n = params.n,
@@ -110,6 +102,30 @@ int main(int argc, char **argv)
       .csr_ms = csr_ms,
       .luby_ms = luby_ms,
     };
+
+    // Shattering: only the components of the undecided nodes are of interest.
+    // It writes neither the run CSV nor the decision statistics (those assume every node is decided).
+    if (is_shattering)
+    {
+      if (!is_valid)
+      {
+        std::println("Run {} (seed {}): {:.2f} ms, Result is NOT valid, skipping components",
+                     run, luby_seed, luby_ms);
+        continue;
+      }
+
+      const BfsResult components = LubyAlgorithm::largestComponent(csr, result);
+      std::println("Run {} (seed {}): {} undecided nodes in {} components, largest {}, {:.2f} ms, Result is valid",
+                   run, luby_seed, components.total_sizes, components.number_of_components,
+                   components.largest_component, luby_ms);
+
+      // TODO: append record + components to a component CSV (needs CsvWriter and a command line option)
+      continue;
+    }
+
+    std::println("Run {} (seed {}): {} rounds, MIS size {}, {:.2f} ms, Result is {}",
+                 run, luby_seed, result.rounds_completed, mis_size, luby_ms,
+                 is_valid ? "valid" : "NOT valid");
 
     if (!config->csv_path.empty() && !CsvWriter::appendRecord(config->csv_path, record))
       return 1;
