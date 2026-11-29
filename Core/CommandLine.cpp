@@ -34,6 +34,7 @@ namespace
                  "  --csv <path>          append one row per run to this CSV file\n"
                  "  --round-csv <path>    append decided nodes per round (one row per run and round)\n"
                  "  --degree-csv <path>   append decision stats per degree bin (one row per run and bin)\n"
+                 "  --component-csv <path> shattering only: append the undecided components (one row per run)\n"
                  "  --help                show this message",
                  program,
                  defaults.graph.n, defaults.graph.alpha, defaults.graph.temperature, defaults.graph.deg,
@@ -127,6 +128,11 @@ std::optional<RunConfig> CommandLine::parse(int argc, char **argv)
     else if (option == "--degree-csv")
     {
       config.degree_csv_path = value;
+      is_valid = !value.empty();
+    }
+    else if (option == "--component-csv")
+    {
+      config.component_csv_path = value;
       is_valid = !value.empty();
     }
     else

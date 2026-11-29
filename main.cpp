@@ -103,8 +103,6 @@ int main(int argc, char **argv)
       .luby_ms = luby_ms,
     };
 
-    // Shattering: only the components of the undecided nodes are of interest.
-    // It writes neither the run CSV nor the decision statistics (those assume every node is decided).
     if (is_shattering)
     {
       if (!is_valid)
@@ -119,7 +117,9 @@ int main(int argc, char **argv)
                    run, luby_seed, components.total_sizes, components.number_of_components,
                    components.largest_component, luby_ms);
 
-      // TODO: append record + components to a component CSV (needs CsvWriter and a command line option)
+      if (!config->component_csv_path.empty() &&
+          !CsvWriter::appendComponentStats(config->component_csv_path, record, components))
+        return 1;
       continue;
     }
 

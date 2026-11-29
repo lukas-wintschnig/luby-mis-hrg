@@ -36,15 +36,14 @@ struct RunRecord {
   double luby_ms;
 };
 
-// All functions append to the CSV file and write the header first if the file is new or empty.
-// They return false (and print an error) if the file cannot be written.
-// The stats files start with the same key columns as the run CSV (graph parameters, variant, luby_seed),
-// so rows of all three files can be matched to each other.
 namespace CsvWriter
 {
   bool appendRecord(const std::string &path, const RunRecord &record);
   bool appendRoundStats(const std::string &path, const RunRecord &record, const std::vector<RoundStats> &stats);
   bool appendDegreeStats(const std::string &path, const RunRecord &record, const std::vector<DegreeBinStats> &stats);
+
+  // Shattering only
+  bool appendComponentStats(const std::string &path, const RunRecord &record, const BfsResult &components);
 }
 
 #endif

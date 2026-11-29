@@ -17,6 +17,7 @@ struct RunConfig {
   std::string csv_path;
   std::string round_csv_path;
   std::string degree_csv_path;
+  std::string component_csv_path;
 };
 
 namespace CommandLine
