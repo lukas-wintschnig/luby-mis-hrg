@@ -4,9 +4,9 @@
 
 #include <algorithm>
 #include <bit>
-#include <cassert>
 #include <cmath>
 #include <print>
+#include <queue>
 #include <stdexcept>
 #include <tuple>
 
@@ -202,4 +202,61 @@ LubyResult LubyAlgorithm::shattering(const CsrGraph &csr, const std::uint32_t se
   runOneRound(csr, num_active, result, random_val, active, undecided, key, nodes, rng);
 
   return result;
+}
+
+BfsResult LubyAlgorithm::largestComponent(const CsrGraph &csr, const LubyResult &result)
+{
+  const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
+
+  BfsResult bfs_result { 0, 0, 0 };
+
+  std::vector<bool> visited(nodes, false);
+  std::queue<NodeId> queue;
+
+  for (NodeId u = 0; u < nodes; u++)
+  {
+    // Not in MIS and undecided (no neighbour in mis) and not yet visited
+    if (!result.in_mis[u] && result.decision_round[u] == -1 && !visited[u])
+    {
+      visited[u] = true;
+      queue.push(u);
+      ++bfs_result.number_of_components;
+
+      NodeId temp = 0;
+      while (!queue.empty())
+      {
+        NodeId cur = queue.front();
+        queue.pop();
+        ++temp;
+
+        const EdgeIndex offset_cur = csr.offsets[cur];
+        const EdgeIndex offset_next = csr.offsets[cur + 1]; // Cannot go oob, since offsets.size() = nodes + 1
+        for (EdgeIndex i = offset_cur; i < offset_next; i++)
+        {
+          const NodeId neighbour = csr.edges[i];
+          if (result.decision_round[neighbour] == -1 && !visited[neighbour])
+          {
+            queue.push(neighbour);
+            visited[neighbour] = true;
+          }
+        }
+      }
+
+      bfs_result.total_sizes += temp;
+      if (bfs_result.largest_component < temp)
+        bfs_result.largest_component = temp;
+    }
+  }
+
+  #ifndef NDEBUG
+    NodeId count = 0;
+    for (NodeId u = 0; u < nodes; u++)
+      if (result.decision_round[u] == -1)
+        ++count;
+
+    if (count != bfs_result.total_sizes)
+      throw std::runtime_error("Bfs sanity check didn't pass. Thats not good.");
+  #endif
+
+  return bfs_result;
 }

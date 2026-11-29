@@ -4,9 +4,9 @@
 #include <cstdint>
 #include <vector>
 
-// Node IDs and per-node counts (degrees). 32 bit: hypergirgs itself uses int IDs.
+// Node IDs and per-node counts (degrees)
 using NodeId = std::int32_t;
-// Positions in CsrGraph::edges (offsets, edge counts). 64 bit: 2|E| exceeds INT32_MAX at ~2e8 nodes.
+// Positions in CsrGraph::edges
 using EdgeIndex = std::int64_t;
 
 struct Hyperparameters {
@@ -38,6 +38,12 @@ struct LubyResult {
 struct CsrGraph {
   std::vector<NodeId> edges;
   std::vector<EdgeIndex> offsets;
+};
+
+struct BfsResult {
+  NodeId number_of_components;
+  NodeId largest_component;
+  NodeId total_sizes;
 };
 
 #endif

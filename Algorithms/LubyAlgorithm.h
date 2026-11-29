@@ -8,6 +8,7 @@ namespace LubyAlgorithm
 {
   LubyResult luby(const CsrGraph &csr, std::uint32_t seed, Variant variant);
   LubyResult shattering(const CsrGraph &csr, std::uint32_t seed);
+  BfsResult largestComponent(const CsrGraph &csr, const LubyResult &result);
 }
 
 #endif
