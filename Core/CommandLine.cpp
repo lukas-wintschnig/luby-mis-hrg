@@ -62,7 +62,9 @@ namespace
       out = Variant::LubyLowDegClasses;
     else if (text == "luby-highdeg-classes")
       out = Variant::LubyHighDegClasses;
-    else 
+    else if (text == "shattering")
+      out = Variant::Shattering;
+    else
       return false;
 
     return true;
@@ -154,6 +156,7 @@ std::string_view CommandLine::variantName(const Variant variant)
     case Variant::LubyLowDeg:         return "luby-lowdeg";
     case Variant::LubyLowDegClasses:  return "luby-lowdeg-classes";
     case Variant::LubyHighDegClasses: return "luby-highdeg-classes";
+    case Variant::Shattering:         return "shattering";
   }
   std::unreachable();
 }

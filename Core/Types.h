@@ -26,6 +26,7 @@ enum class Variant {
   LubyHighDegClasses,
   LubyLowDeg,
   LubyLowDegClasses,
+  Shattering
 };
 
 struct LubyResult {

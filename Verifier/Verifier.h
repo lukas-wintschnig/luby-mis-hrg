@@ -8,6 +8,7 @@ namespace Verifier
 {
   bool verifyLubyResult(const CsrGraph &csr, const LubyResult &result);
   void verifyCsr(const CsrGraph &csr);
+  bool verifyShatteringResult(const CsrGraph &csr, const LubyResult &result);
 }
 
 #endif

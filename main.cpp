@@ -65,16 +65,24 @@ int main(int argc, char **argv)
   std::println("Graph: n = {}, m = {}, max degree = {} (generate {:.1f} ms, CSR {:.1f} ms)",
                params.n, num_edges, max_degree, generate_ms, csr_ms);
 
+  bool is_shattering = (config->variant == Variant::Shattering);
+
   bool all_valid = true;
   for (int run = 0; run < config->runs; run++)
   {
     const std::uint32_t luby_seed = config->luby_seed + static_cast<std::uint32_t>(run);
 
     const auto start_time = Clock::now();
-    const LubyResult result = LubyAlgorithm::luby(csr, luby_seed, config->variant);
+    LubyResult result = is_shattering ? LubyAlgorithm::shattering(csr, luby_seed) : LubyAlgorithm::luby(csr, luby_seed, config->variant);
     const double luby_ms = millisecondsSince(start_time);
 
-    const bool is_valid = Verifier::verifyLubyResult(csr, result);
+    bool is_valid = false;
+
+    if (is_shattering)
+      is_valid = Verifier::verifyShatteringResult(csr, result);
+    else
+      is_valid = Verifier::verifyLubyResult(csr, result);
+
     all_valid = all_valid && is_valid;
 
     const NodeId mis_size = static_cast<NodeId>(std::count(result.in_mis.begin(), result.in_mis.end(), true));

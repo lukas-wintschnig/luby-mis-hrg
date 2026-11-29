@@ -56,6 +56,68 @@ bool Verifier::verifyLubyResult(const CsrGraph &csr, const LubyResult &result)
   return true;
 }
 
+bool Verifier::verifyShatteringResult(const CsrGraph &csr, const LubyResult &result)
+{
+  const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
+  for (NodeId u = 0; u < nodes; u++)
+  {
+    const EdgeIndex offset_cur = csr.offsets[u];
+    const EdgeIndex offset_next = csr.offsets[u + 1]; // Cannot go oob, since offsets.size() = nodes + 1
+    // result is in the mis, cannot have a neighbour in the mis
+    if (result.in_mis[u])
+    {
+      if (result.decision_round[u] == -1)
+        return false;
+
+      for (EdgeIndex i = offset_cur; i < offset_next; i++)
+      {
+        const NodeId neighbour = csr.edges[i];
+        if (result.in_mis[neighbour])
+          return false;
+      }
+    }
+    // The node is not in the MIS, need to check if decided or undecided
+    else
+    {
+      // Not in the MIS, but decided -> must have a neighbour in the MIS
+      if (result.decision_round[u] != -1)
+      {
+        bool has_neighbour_in_mis = false;
+        for (EdgeIndex i = offset_cur; i < offset_next; i++)
+        {
+          const NodeId neighbour = csr.edges[i];
+          if (result.in_mis[neighbour])
+          {
+            has_neighbour_in_mis = true;
+            break;
+          }
+        }
+        if (!has_neighbour_in_mis)
+          return false;
+      }
+      // Not in the MIS and undecided -> cannot have a neighbour in the MIS
+      else
+      {
+        for (EdgeIndex i = offset_cur; i < offset_next; i++)
+        {
+          const NodeId neighbour = csr.edges[i];
+          if (result.in_mis[neighbour])
+            return false;
+        }
+      }
+    }
+  }
+
+  if (result.decision_round.size() > 0)
+  {
+    const auto max_val = *std::max_element(result.decision_round.begin(), result.decision_round.end());
+    if (max_val > result.rounds_completed - 1)
+      return false;
+  }
+
+  return true;
+}
+
 void Verifier::verifyCsr(const CsrGraph &csr)
 {
   const NodeId n = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
