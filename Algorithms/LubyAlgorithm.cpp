@@ -147,7 +147,7 @@ LubyResult LubyAlgorithm::luby(const CsrGraph &csr, const std::uint32_t seed, co
   return result;
 }
 
-LubyResult LubyAlgorithm::shattering(const CsrGraph &csr, const std::uint32_t seed)
+LubyResult LubyAlgorithm::shattering(const CsrGraph &csr, const std::uint32_t seed, const int shattering_constant)
 {
   const NodeId nodes = static_cast<NodeId>(std::ssize(csr.offsets) - 1);
 
@@ -164,9 +164,10 @@ LubyResult LubyAlgorithm::shattering(const CsrGraph &csr, const std::uint32_t se
 
   XoshiroCpp::Xoshiro256StarStar rng(seed);
 
-  // Step 1: Activate U_(1) = { v in V : floor(log^4(n) / 1000) <= deg(v) <= ceil(1000 * log^4(n)) }
-  const int lower_limit = static_cast<int>(std::floor(std::pow(std::log(nodes), 4) / 1000.0));
-  const int upper_limit = static_cast<int>(std::ceil(1000.0 * std::pow(std::log(nodes), 4)));
+  // Step 1: Activate U_(1) = { v in V : floor(log^4(n) / c) <= deg(v) <= ceil(c * log^4(n)) }
+  // c is the shattering_constant used and defaults to 1000
+  const int lower_limit = static_cast<int>(std::floor(std::pow(std::log(nodes), 4) / shattering_constant));
+  const int upper_limit = static_cast<int>(std::ceil(shattering_constant * std::pow(std::log(nodes), 4)));
 
   NodeId num_active = 0;
   for (NodeId u = 0; u < nodes; u++)
@@ -178,6 +179,8 @@ LubyResult LubyAlgorithm::shattering(const CsrGraph &csr, const std::uint32_t se
       ++num_active;
     }
   }
+
+  result.step1_active_nodes = num_active;
 
   runOneRound(csr, num_active, result, random_val, active, undecided, key, nodes, rng);
 
@@ -198,6 +201,8 @@ LubyResult LubyAlgorithm::shattering(const CsrGraph &csr, const std::uint32_t se
       active[u] = false;
     }
   }
+
+  result.step2_active_nodes = num_active;
 
   runOneRound(csr, num_active, result, random_val, active, undecided, key, nodes, rng);
 

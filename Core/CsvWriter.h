@@ -29,6 +29,9 @@ struct RunRecord {
   int rounds;
   NodeId mis_size;
   bool mis_valid;
+  int shattering_constant;
+  NodeId step1_active_nodes;
+  NodeId step2_active_nodes;
 
   // Wall-clock times in milliseconds
   double generate_ms;

@@ -33,6 +33,9 @@ struct LubyResult {
   std::int8_t rounds_completed;
   std::vector<bool> in_mis;
   std::vector<std::int8_t> decision_round;
+  // Shattering only: number of nodes active in step 1 (= |W|) and step 2
+  NodeId step1_active_nodes{0};
+  NodeId step2_active_nodes{0};
 };
 
 struct CsrGraph {

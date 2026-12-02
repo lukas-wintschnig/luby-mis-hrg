@@ -71,9 +71,10 @@ int main(int argc, char **argv)
   for (int run = 0; run < config->runs; run++)
   {
     const std::uint32_t luby_seed = config->luby_seed + static_cast<std::uint32_t>(run);
+    const int shattering_constant = config->shattering_constant;
 
     const auto start_time = Clock::now();
-    const LubyResult result = is_shattering ? LubyAlgorithm::shattering(csr, luby_seed)
+    const LubyResult result = is_shattering ? LubyAlgorithm::shattering(csr, luby_seed, shattering_constant)
                                             : LubyAlgorithm::luby(csr, luby_seed, config->variant);
     const double luby_ms = millisecondsSince(start_time);
 
@@ -98,6 +99,9 @@ int main(int argc, char **argv)
       .rounds = result.rounds_completed,
       .mis_size = mis_size,
       .mis_valid = is_valid,
+      .shattering_constant = shattering_constant,
+      .step1_active_nodes = result.step1_active_nodes,
+      .step2_active_nodes = result.step2_active_nodes,
       .generate_ms = generate_ms,
       .csr_ms = csr_ms,
       .luby_ms = luby_ms,
@@ -113,9 +117,11 @@ int main(int argc, char **argv)
       }
 
       const BfsResult components = LubyAlgorithm::largestComponent(csr, result);
-      std::println("Run {} (seed {}): {} undecided nodes in {} components, largest {}, {:.2f} ms, Result is valid",
-                   run, luby_seed, components.total_sizes, components.number_of_components,
-                   components.largest_component, luby_ms);
+      std::println("Run {} (seed {}): active {} / {} in step 1 / 2, {} undecided nodes in {} components, largest {}, "
+                   "shattering-constant {}, {:.2f} ms, Result is valid",
+                   run, luby_seed, result.step1_active_nodes, result.step2_active_nodes,
+                   components.total_sizes, components.number_of_components,
+                   components.largest_component, shattering_constant, luby_ms);
 
       if (!config->component_csv_path.empty() &&
           !CsvWriter::appendComponentStats(config->component_csv_path, record, components))

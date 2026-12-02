@@ -25,7 +25,7 @@ namespace
       "sum_decision_round,mean_decision_round,max_decision_round";
 
   constexpr const char *component_header =
-      "num_edges,max_degree,number_of_components,largest_component,undecided_nodes,luby_ms";
+      "num_edges,max_degree,number_of_components,largest_component,undecided_nodes,step1_active_nodes,step2_active_nodes,shattering_constant,luby_ms";
 
   std::string keyColumns(const RunRecord &record)
   {
@@ -93,10 +93,11 @@ bool CsvWriter::appendComponentStats(const std::string &path, const RunRecord &r
   if (!openForAppend(file, path, std::format("{},{}", key_header, component_header)))
     return false;
 
-  file << std::format("{},{},{},{},{},{},{:.3f}\n",
+  file << std::format("{},{},{},{},{},{},{},{},{},{:.3f}\n",
                       keyColumns(record), record.num_edges, record.max_degree,
                       components.number_of_components, components.largest_component, components.total_sizes,
-                      record.luby_ms);
+                      record.step1_active_nodes, record.step2_active_nodes,
+                      record.shattering_constant, record.luby_ms);
 
   return checkWritten(file, path);
 }

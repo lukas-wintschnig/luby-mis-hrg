@@ -14,6 +14,7 @@ struct RunConfig {
   Variant variant{Variant::Luby};
   std::uint32_t luby_seed{1};
   int runs{1};
+  int shattering_constant{1000};
   std::string csv_path;
   std::string round_csv_path;
   std::string degree_csv_path;

@@ -26,20 +26,21 @@ namespace
                  "  --sseed <int>         seed for the edge sampling          (default {})\n"
                  "\n"
                  "Algorithm:\n"
-                 "  --variant <name>      name of the luby algo to choose     (default {})\n"
-                 "  --luby-seed <uint>    seed of the first run               (default {})\n"
-                 "  --runs <int>          Luby runs on the same graph         (default {})\n"
+                 "  --variant <name>             name of the luby algo to choose     (default {})\n"
+                 "  --luby-seed <uint>           seed of the first run               (default {})\n"
+                 "  --runs <int>                 Luby runs on the same graph         (default {})\n"
+                 "  --shattering-constant <int>  Changes participating nodes         (default {})\n"
                  "\n"
                  "Output:\n"
-                 "  --csv <path>          append one row per run to this CSV file\n"
-                 "  --round-csv <path>    append decided nodes per round (one row per run and round)\n"
-                 "  --degree-csv <path>   append decision stats per degree bin (one row per run and bin)\n"
+                 "  --csv <path>           append one row per run to this CSV file\n"
+                 "  --round-csv <path>     append decided nodes per round (one row per run and round)\n"
+                 "  --degree-csv <path>    append decision stats per degree bin (one row per run and bin)\n"
                  "  --component-csv <path> shattering only: append the undecided components (one row per run)\n"
-                 "  --help                show this message",
+                 "  --help                 show this message",
                  program,
                  defaults.graph.n, defaults.graph.alpha, defaults.graph.temperature, defaults.graph.deg,
                  defaults.graph.rseed, defaults.graph.aseed, defaults.graph.sseed,
-                 CommandLine::variantName(defaults.variant), defaults.luby_seed, defaults.runs);
+                 CommandLine::variantName(defaults.variant), defaults.luby_seed, defaults.runs, defaults.shattering_constant);
   }
 
   template <typename T>
@@ -115,6 +116,8 @@ std::optional<RunConfig> CommandLine::parse(int argc, char **argv)
       is_valid = parseNumber(value, config.luby_seed);
     else if (option == "--runs")
       is_valid = parseNumber(value, config.runs) && config.runs > 0;
+    else if (option == "--shattering-constant")
+      is_valid = parseNumber(value, config.shattering_constant) && config.shattering_constant > 0;
     else if (option == "--csv")
     {
       config.csv_path = value;
