@@ -212,21 +212,16 @@ def scaled_reference(ns, f, anchor_n, anchor_value):
 
 
 def plot_largest_component(stats, plots):
-    fig, (ax_abs, ax_ratio) = plt.subplots(1, 2, figsize=(11, 4))
+    fig, ax = plt.subplots()
 
     for c, data in stats.groupby("shattering_constant"):
         colour, marker = CONSTANT_STYLE[c]
-        ns = data["n"]
-        ax_abs.plot(ns, data["mean_largest"], color=colour, marker=marker, label=f"c = {c}: mean")
-        ax_ratio.plot(ns, data["mean_largest"] / np.log(ns) ** 3, color=colour, marker=marker,
-                      label=f"c = {c}: mean")
+        ax.plot(data["n"], data["mean_largest"], color=colour, marker=marker, label=f"c = {c}: mean")
 
-    ax_abs.set(ylabel="largest undecided component", title="largest component")
-    ax_ratio.set(ylabel="largest component / $(\\ln n)^3$", title="largest component relative to $(\\ln n)^3$")
-    for ax in (ax_abs, ax_ratio):
-        ax.set(xscale="log", xlabel="number of nodes n")
-        ax.set_ylim(bottom=0)
-    ax_abs.legend()
+    ax.set(xscale="log", xlabel="number of nodes n", ylabel="largest undecided component",
+           title="largest component")
+    ax.set_ylim(bottom=0)
+    ax.legend()
     save_fig(fig, plots, "shattering_largest_component_vs_n")
 
 
