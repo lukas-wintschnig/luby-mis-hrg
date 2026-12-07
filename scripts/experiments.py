@@ -20,7 +20,7 @@ import pandas as pd
 from matplotlib.ticker import MaxNLocator
 
 BINARY = "build-profile/benchmark_hrg"
-NS = [10**3, 10**4, 10**5, 10**6, 10**7]
+NS = [10**3, 10**4, 10**5, 10**6, 10**7, 10**8]
 VARIANTS = ["luby", "luby-highdeg", "luby-highdeg-classes", "luby-lowdeg", "luby-lowdeg-classes"]
 SEED_STRIDE = 1000 # hypergirgs seeds each thread with seed + thread id
 
