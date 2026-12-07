@@ -20,12 +20,11 @@ import pandas as pd
 from matplotlib.ticker import MaxNLocator
 
 BINARY = "build-profile/benchmark_hrg"
-NS = [10**3, 10**4, 10**5, 10**6, 10**7, 10**8]
+NS = [10**3, 10**4, 10**5, 10**6, 10**7]
 VARIANTS = ["luby", "luby-highdeg", "luby-highdeg-classes", "luby-lowdeg", "luby-lowdeg-classes"]
-# hypergirgs seeds each thread with seed + thread id, so seeds must lie further apart than the thread count
-SEED_STRIDE = 1000
+SEED_STRIDE = 1000 # hypergirgs seeds each thread with seed + thread id
+
 SHATTERING_CONSTANTS = [100, 1000]
-# Fixed colour and marker per shattering constant, used in the shattering plots
 CONSTANT_STYLE = {100: ("#4a3aa7", "X"), 1000: ("#1baf7a", "D")}
 
 # Fixed colour and marker per variant, used throughout all plots
@@ -52,7 +51,7 @@ def repetitions(n, deg):
     return (10, 10) if is_main else (5, 10)
 
 def repetitions_shattering(n):
-    """Return (graphs, luby_runs_per_graph). Large n use less grapghs and less runs than small n."""
+    """Return (graphs, luby_runs_per_graph). Large n use less graphs and less runs than small n."""
     if n <= 10**6:
         return (20, 50)
     if n <= 10**7:
@@ -219,21 +218,11 @@ def plot_largest_component(stats, plots):
         colour, marker = CONSTANT_STYLE[c]
         ns = data["n"]
         ax_abs.plot(ns, data["mean_largest"], color=colour, marker=marker, label=f"c = {c}: mean")
-        ax_abs.plot(ns, data["max_largest"], color=colour, marker=marker, linestyle="--", label=f"c = {c}: max")
-        ax_ratio.plot(ns, data["mean_largest"] / np.log(ns), color=colour, marker=marker, label=f"c = {c}: mean")
-        ax_ratio.plot(ns, data["max_largest"] / np.log(ns), color=colour, marker=marker, linestyle="--",
-                      label=f"c = {c}: max")
-
-    # References log n and log^2 n, both through the largest maximum at the smallest n
-    ns = np.array(sorted(stats["n"].unique()), dtype=float)
-    first = stats[stats["n"] == ns[0]]
-    anchor = first["max_largest"].max()
-    ax_abs.plot(ns, scaled_reference(ns, np.log, ns[0], anchor), color="grey", linestyle=":", label="$\\log n$ (scaled)")
-    ax_abs.plot(ns, scaled_reference(ns, lambda x: np.log(x) ** 2, ns[0], anchor), color="grey", linestyle="-.",
-                label="$\\log^2 n$ (scaled)")
+        ax_ratio.plot(ns, data["mean_largest"] / np.log(ns) ** 3, color=colour, marker=marker,
+                      label=f"c = {c}: mean")
 
     ax_abs.set(ylabel="largest undecided component", title="largest component")
-    ax_ratio.set(ylabel="largest component / $\\ln n$", title="largest component relative to $\\ln n$")
+    ax_ratio.set(ylabel="largest component / $(\\ln n)^3$", title="largest component relative to $(\\ln n)^3$")
     for ax in (ax_abs, ax_ratio):
         ax.set(xscale="log", xlabel="number of nodes n")
         ax.set_ylim(bottom=0)
@@ -249,9 +238,8 @@ def plot_step1_share(stats, plots):
         ns = data["n"].to_numpy(dtype=float)
         share = data["step1_share"].to_numpy()
         ax.plot(ns, share, color=colour, marker=marker, label=f"c = {c}")
-        # Reference (log n)^-6 through the value at the largest n: compare the slope, not the height
         ax.plot(ns, scaled_reference(ns, lambda x: np.log(x) ** -6, ns[-1], share[-1]), color=colour,
-                linestyle=":", label=f"$(\\ln n)^{{-6}}$ (scaled to c = {c})")
+                linestyle=":", label=f"c = {c}: $\\propto (\\ln n)^{{-6}}$")
 
     ax.set(xscale="log", yscale="log", xlabel="number of nodes n", ylabel="$|W| / n$ (active in step 1)")
     ax.legend()
