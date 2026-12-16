@@ -18,16 +18,13 @@ struct DegreeBinStats {
   EdgeIndex degree_max;
   NodeId nodes;
   NodeId mis_nodes;
-  EdgeIndex sum_decision_round; // Sum instead of mean: allows exact means over several runs
+  EdgeIndex sum_decision_round;
   int max_decision_round;
 };
 
 namespace DecisionStats
 {
-  // Expects a verified LubyResult (every decision_round in [0, rounds_completed))
   std::vector<RoundStats> perRound(const LubyResult &result);
-
-  // Expects a verified LubyResult. Only non-empty bins are returned, ordered by degree.
   std::vector<DegreeBinStats> perDegreeBin(const CsrGraph &csr, const LubyResult &result);
 }
 

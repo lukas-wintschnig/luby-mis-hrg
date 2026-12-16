@@ -48,12 +48,6 @@ target_link_libraries(benchmark_hrg PRIVATE
     OpenMP::OpenMP_CXX
 )
 
-# --- Debug-only correctness checks ---
-# AddressSanitizer: out-of-bounds / use-after-free / dangling references
-# UBSan: signed overflow, misaligned access, etc. (abort on first error)
-# Standard library hardening: bounds-checked operator[] on std::vector
-#   (_GLIBCXX_ASSERTIONS -> libstdc++ on Linux, _LIBCPP_HARDENING_MODE -> libc++ on macOS;
-#    each library ignores the other's macro)
 target_compile_options(benchmark_hrg PRIVATE
     $<$<CONFIG:Debug>:-fsanitize=address,undefined -fno-sanitize-recover=undefined>
 )
